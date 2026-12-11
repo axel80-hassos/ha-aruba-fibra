@@ -91,3 +91,28 @@ def test_prossimo_addebito():
     assert prossimo_addebito(f, date(2026, 12, 11)) == "2026-12-17"
     assert prossimo_addebito(f, date(2027, 1, 20)) == "2027-02-17"
     assert prossimo_addebito({"periodo_a": "2027-01-31"}, date(2027, 2, 5)) == "2027-02-28"
+
+
+def test_pec_esclusa_dai_sensori_fibra():
+    base = aruba.parse_text(TESTO)
+    pec = {**base, "numero": "pec", "data": "2026-12-07", "importo_totale": 12.08,
+           "fibra": False, "servizio": "Casella Standard", "periodo_da": "2026-12-07",
+           "periodo_a": "2027-12-07"}
+    r = riepilogo({"f": base, "pec": pec}, date(2026, 12, 11))
+    assert r["ultima"]["numero"] == base["numero"]
+    assert r["spesa_anno"] == 31.90 and r["altri_servizi_anno"] == 12.08
+    assert r["prossimo_addebito"] == "2026-12-17"
+    assert len(r["lista"]) == 2 and r["fatture_altri_servizi"] == 1
+
+
+def test_fattura_mista_fibra_pec():
+    from summary import importo_fibra
+    base = aruba.parse_text(TESTO)
+    pec_voce = {"codice": "PEC_STD_001", "ordine": "1", "descrizione": "Casella Standard",
+                "da": None, "a": None, "quantita": 1, "valore": 9.90, "sconto": 0.0,
+                "imponibile": 9.90}
+    mista = {**base, "voci": base["voci"] + [pec_voce], "importo_totale": 31.90 + 12.08}
+    assert importo_fibra(base) == 31.90
+    assert importo_fibra(mista) == 31.90
+    r = riepilogo({"m": mista}, date(2026, 12, 11))
+    assert r["spesa_anno"] == 31.90 and r["altri_servizi_anno"] == 12.08

@@ -4,7 +4,7 @@
  * title: Storico fatture Aruba                  (facoltativo)
  * max: 12                                       (righe mostrate prima di "Mostra tutte")
  */
-const ARUBA_CARD_VERSION = "1.1.0";
+const ARUBA_CARD_VERSION = "1.2.0";
 
 class ArubaInvoiceCard extends HTMLElement {
   setConfig(config) {
@@ -96,7 +96,9 @@ class ArubaInvoiceCard extends HTMLElement {
             (f) => `
         <tr>
           <td>${E._date(f.data)}</td>
-          <td class="per">${E._esc(f.periodo || "")}</td>
+          <td class="per">${E._esc(f.periodo || "")}${
+            f.fibra === false && f.servizio ? `<div class="srv">${E._esc(f.servizio)}</div>` : ""
+          }</td>
           <td class="num">${E._eur(f.importo_totale)}</td>
           <td class="st">${f.pagata ? '<span class="ok">Pagata</span>' : '<span class="ko">Da pagare</span>'}</td>
           <td class="pdf">${
@@ -125,6 +127,7 @@ class ArubaInvoiceCard extends HTMLElement {
         td { padding: 6px 4px; border-top: 1px solid var(--divider-color); }
         .num, th.num { text-align: right; white-space: nowrap; }
         .per { color: var(--secondary-text-color); }
+        .srv { font-size: 0.8em; color: var(--primary-color); }
         .st { text-align: center; }
         .ok { color: var(--success-color, #43a047); }
         .ko { color: var(--warning-color, #ffa000); font-weight: 600; }

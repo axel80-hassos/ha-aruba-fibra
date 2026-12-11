@@ -21,7 +21,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from . import ArubaConfigEntry
 from .const import DOMAIN, MAX_ATTR_INVOICES, NAME
 from .coordinator import ArubaFibraCoordinator
-from .summary import periodo_label
+from .summary import importo_fibra, periodo_label
 
 Data = dict[str, Any]
 
@@ -35,6 +35,7 @@ def _fattura_attr(f: dict[str, Any]) -> dict[str, Any]:
         "numero": f["numero"],
         "data": f.get("data"),
         "importo_totale": f["importo_totale"],
+        "importo_fibra": importo_fibra(f) if f.get("voci") else None,
         "imponibile": f.get("imponibile"),
         "imposta": f.get("imposta"),
         "periodo_da": f.get("periodo_da"),
@@ -44,6 +45,7 @@ def _fattura_attr(f: dict[str, Any]) -> dict[str, Any]:
         "pagamento": f.get("pagamento"),
         "pagata": f.get("pagata"),
         "servizio": f.get("servizio"),
+        "fibra": f.get("fibra"),
         "file": f.get("file"),
     }
 
@@ -73,7 +75,7 @@ def _offerta_attrs(d: Data, c: ArubaFibraCoordinator) -> dict[str, Any]:
     if not f:
         return {}
     return {
-        "canone_mensile": f["importo_totale"],
+        "canone_mensile": importo_fibra(f),
         "pagamento": f.get("pagamento"),
         "voci": [_voce_breve(v) for v in f.get("voci", [])],
     }
@@ -103,7 +105,7 @@ SENSORS: tuple[ArubaSensorDescription, ...] = (
         translation_key="ultima_fattura",
         icon="mdi:file-document-outline",
         suggested_display_precision=2,
-        value_fn=lambda d, c: d["ultima"]["importo_totale"] if d["ultima"] else None,
+        value_fn=lambda d, c: importo_fibra(d["ultima"]) if d["ultima"] else None,
         attrs_fn=_ultima_attrs,
         **EURO,
     ),
@@ -135,7 +137,7 @@ SENSORS: tuple[ArubaSensorDescription, ...] = (
         device_class=SensorDeviceClass.DATE,
         value_fn=lambda d, c: _iso_date(d["prossimo_addebito"]),
         attrs_fn=lambda d, c: {
-            "importo_previsto": (d["ultima"] or {}).get("importo_totale"),
+            "importo_previsto": importo_fibra(d["ultima"]) if d["ultima"] else None,
             "pagamento": (d["ultima"] or {}).get("pagamento"),
         },
     ),
@@ -145,7 +147,11 @@ SENSORS: tuple[ArubaSensorDescription, ...] = (
         icon="mdi:sigma",
         suggested_display_precision=2,
         value_fn=lambda d, c: d["spesa_anno"],
-        attrs_fn=lambda d, c: {"mesi": d["mesi_anno"], "fatture": d["fatture_anno"]},
+        attrs_fn=lambda d, c: {
+            "mesi": d["mesi_anno"],
+            "fatture": d["fatture_anno"],
+            "altri_servizi_aruba": d["altri_servizi_anno"],
+        },
         **EURO,
     ),
     ArubaSensorDescription(
@@ -168,7 +174,10 @@ SENSORS: tuple[ArubaSensorDescription, ...] = (
         translation_key="dettagli_fatture",
         icon="mdi:file-document-multiple-outline",
         value_fn=lambda d, c: len(d["lista"]),
-        attrs_fn=_dettagli_attrs,
+        attrs_fn=lambda d, c: {
+            "fatture_altri_servizi": d["fatture_altri_servizi"],
+            **_dettagli_attrs(d, c),
+        },
     ),
     ArubaSensorDescription(
         key="ultimo_controllo",

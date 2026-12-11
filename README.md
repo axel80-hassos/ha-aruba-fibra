@@ -1,5 +1,7 @@
 # Aruba Fibra per Home Assistant
 
+> ⚠️ **Integrazione non ufficiale**: non è affiliata né supportata da Aruba S.p.A.
+
 Archivio delle fatture **Aruba.it** in Home Assistant, letto dalle mail.
 
 Ogni mese Aruba manda la mail "La tua fattura per gli ordini di Aruba" con la fattura in PDF.
@@ -25,6 +27,13 @@ l'archivio. Non entra nell'area clienti Aruba, quindi non si rompe se Aruba camb
 
 C'è anche la card **`custom:aruba-invoice-card`**: elenca le fatture e apre il PDF con un tocco.
 Viene caricata dall'integrazione, quindi non va aggiunta tra le risorse.
+
+## Fibra e altri servizi Aruba
+
+Aruba manda un'unica fattura per tutti i servizi (Fibra, PEC, domini, hosting...).
+I sensori `aruba_fibra_*` contano **solo la Fibra**: nelle fatture miste prendono le voci `FIB_*` più IVA.
+Le fatture degli altri servizi restano in archivio e nella card, con il nome del servizio;
+la loro spesa dell'anno è nell'attributo `altri_servizi_aruba` di `sensor.aruba_fibra_spesa_anno_corrente`.
 
 ## Privacy
 
