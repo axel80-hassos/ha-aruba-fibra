@@ -74,6 +74,9 @@
       },
       "ultimo_controllo": {
         "name": "Ultimo controllo posta"
+      },
+      "prossimo_addebito": {
+        "name": "Prossimo addebito"
       }
     },
     "button": {

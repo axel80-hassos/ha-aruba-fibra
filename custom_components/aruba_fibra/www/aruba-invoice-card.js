@@ -4,7 +4,7 @@
  * title: Storico fatture Aruba                  (facoltativo)
  * max: 12                                       (righe mostrate prima di "Mostra tutte")
  */
-const ARUBA_CARD_VERSION = "1.0.0";
+const ARUBA_CARD_VERSION = "1.1.0";
 
 class ArubaInvoiceCard extends HTMLElement {
   setConfig(config) {

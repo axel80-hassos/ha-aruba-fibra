@@ -1,13 +1,20 @@
 {
   "domain": "aruba_fibra",
   "name": "Aruba Fibra",
-  "codeowners": ["@axel80-hassos"],
+  "codeowners": [
+    "@axel80-hassos"
+  ],
   "config_flow": true,
-  "dependencies": ["http", "frontend"],
+  "dependencies": [
+    "http",
+    "frontend"
+  ],
   "documentation": "https://github.com/axel80-hassos/ha-aruba-fibra",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/axel80-hassos/ha-aruba-fibra/issues",
-  "requirements": ["pypdf>=4.0.0"],
-  "version": "1.0.0"
+  "requirements": [
+    "pypdf>=4.0.0"
+  ],
+  "version": "1.1.0"
 }

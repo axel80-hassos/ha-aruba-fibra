@@ -83,3 +83,11 @@ def test_riepilogo():
     assert r["media_mensile"] == round((31.90 + 31.90 + 35.00) / 3, 2)
     assert periodo_label("2026-11-17", "2026-12-17") == "Nov - Dic 2026"
     assert periodo_label("2025-12-17", "2026-01-17") == "Dic 2025 - Gen 2026"
+
+
+def test_prossimo_addebito():
+    from summary import prossimo_addebito
+    f = {"periodo_a": "2026-12-17"}
+    assert prossimo_addebito(f, date(2026, 12, 11)) == "2026-12-17"
+    assert prossimo_addebito(f, date(2027, 1, 20)) == "2027-02-17"
+    assert prossimo_addebito({"periodo_a": "2027-01-31"}, date(2027, 2, 5)) == "2027-02-28"

@@ -15,6 +15,7 @@ l'archivio. Non entra nell'area clienti Aruba, quindi non si rompe se Aruba camb
 | `sensor.aruba_fibra_costo_medio_mensile` | Media delle fatture degli ultimi 12 mesi |
 | `sensor.aruba_fibra_importo_da_pagare` | Somma delle fatture senza la dicitura "FATTURA GIÀ PAGATA" |
 | `sensor.aruba_fibra_fatture_non_pagate` | Quante sono |
+| `sensor.aruba_fibra_prossimo_addebito` | Data del prossimo prelievo SDD (fine del periodo dell'ultima fattura) |
 | `sensor.aruba_fibra_prossima_scadenza` | Prima scadenza non pagata (vuoto con addebito SDD) |
 | `sensor.aruba_fibra_offerta` | Servizio principale e voci dell'ultima fattura |
 | `sensor.aruba_fibra_dettagli_fatture` | Numero di fatture. Attributi `fattura_1…N` per i grafici |

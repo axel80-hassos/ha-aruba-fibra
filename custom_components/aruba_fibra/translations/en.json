@@ -74,6 +74,9 @@
       },
       "ultimo_controllo": {
         "name": "Last mail check"
+      },
+      "prossimo_addebito": {
+        "name": "Next direct debit"
       }
     },
     "button": {

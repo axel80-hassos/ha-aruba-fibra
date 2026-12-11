@@ -29,6 +29,28 @@ def periodo_label(da: str | None, a: str | None) -> str | None:
     return f"{MESI[d1.month - 1]} {d1.year} - {MESI[d2.month - 1]} {d2.year}"
 
 
+def _piu_un_mese(d: date) -> date:
+    y, m = (d.year + 1, 1) if d.month == 12 else (d.year, d.month + 1)
+    for giorno in (d.day, 30, 29, 28):
+        try:
+            return date(y, m, giorno)
+        except ValueError:
+            continue
+    raise ValueError(d)
+
+
+def prossimo_addebito(ultima: dict[str, Any] | None, oggi: date) -> str | None:
+    """Il canone è anticipato: il prossimo prelievo cade alla fine del periodo
+    dell'ultima fattura. Se quella data è passata (mail mancante) si va avanti
+    di un mese alla volta."""
+    if not ultima or not ultima.get("periodo_a"):
+        return None
+    d = date.fromisoformat(ultima["periodo_a"])
+    while d < oggi:
+        d = _piu_un_mese(d)
+    return d.isoformat()
+
+
 def riepilogo(invoices: dict[str, dict[str, Any]], oggi: date | None = None) -> dict[str, Any]:
     """Valori mostrati dai sensori."""
     oggi = oggi or date.today()
@@ -59,5 +81,6 @@ def riepilogo(invoices: dict[str, dict[str, Any]], oggi: date | None = None) -> 
         "da_pagare": round(sum(f["importo_totale"] for f in non_pagate), 2),
         "non_pagate": len(non_pagate),
         "prossima_scadenza": scadenze[0] if scadenze else None,
+        "prossimo_addebito": prossimo_addebito(ultima, oggi),
         "totale": round(sum(f["importo_totale"] for f in lista), 2),
     }

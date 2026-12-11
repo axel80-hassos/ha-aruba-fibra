@@ -24,8 +24,8 @@
               <tr><td width="45%">Da pagare</td><td align="right">{{
               pagare('sensor.aruba_fibra_importo_da_pagare') }}</td></tr>
 
-              <tr><td width="45%">Pagamento</td><td align="right">{{
-              state_attr(net, 'pagamento') or 'Non disponibile' }}</td></tr>
+              <tr><td width="45%">Prossimo addebito</td><td align="right">{{
+              scad('sensor.aruba_fibra_prossimo_addebito') }}</td></tr>
 
 
 # ----------------------------------------------------------------
@@ -60,11 +60,8 @@
 #    a) Sotto "Prossime bollette", dopo la riga dei Rifiuti:
 # ----------------------------------------------------------------
 
-              <tr><td width="45%">Internet</td><td align="right">{%- if
-              states('sensor.aruba_fibra_prossima_scadenza') in ['unknown',
-              'unavailable', 'none', ''] -%}Addebito automatico (SDD){%- else
-              -%}{{ scad('sensor.aruba_fibra_prossima_scadenza') }}{%- endif
-              -%}</td></tr>
+              <tr><td width="45%">Internet (addebito SDD)</td><td align="right">{{
+              scad('sensor.aruba_fibra_prossimo_addebito') }}</td></tr>
 
 #    b) Sotto "Bollette non pagate", dopo la riga dei Rifiuti:
 
@@ -107,6 +104,10 @@
             entity: sensor.aruba_fibra_costo_medio_mensile
             name: Media al mese
             icon: mdi:chart-bell-curve
+          - type: tile
+            entity: sensor.aruba_fibra_prossimo_addebito
+            name: Prossimo addebito
+            icon: mdi:bank-transfer-out
           - type: tile
             entity: sensor.aruba_fibra_importo_da_pagare
             name: Da pagare

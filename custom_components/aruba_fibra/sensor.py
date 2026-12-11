@@ -129,6 +129,17 @@ SENSORS: tuple[ArubaSensorDescription, ...] = (
         value_fn=lambda d, c: _iso_date(d["prossima_scadenza"]),
     ),
     ArubaSensorDescription(
+        key="prossimo_addebito",
+        translation_key="prossimo_addebito",
+        icon="mdi:bank-transfer-out",
+        device_class=SensorDeviceClass.DATE,
+        value_fn=lambda d, c: _iso_date(d["prossimo_addebito"]),
+        attrs_fn=lambda d, c: {
+            "importo_previsto": (d["ultima"] or {}).get("importo_totale"),
+            "pagamento": (d["ultima"] or {}).get("pagamento"),
+        },
+    ),
+    ArubaSensorDescription(
         key="spesa_anno_corrente",
         translation_key="spesa_anno_corrente",
         icon="mdi:sigma",
