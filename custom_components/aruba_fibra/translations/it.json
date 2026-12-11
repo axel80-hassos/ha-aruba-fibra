@@ -1,0 +1,91 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Casella che riceve le fatture Aruba",
+        "description": "Home Assistant legge le mail di Aruba con la fattura in PDF e ne tiene l'archivio. Con Gmail serve una password per le app (Account Google → Sicurezza → Password per le app), non la password normale.",
+        "data": {
+          "username": "Indirizzo email",
+          "password": "Password (per Gmail: password per le app)",
+          "server": "Server IMAP",
+          "port": "Porta",
+          "folder": "Cartella",
+          "sender": "Mittente delle fatture"
+        },
+        "data_description": {
+          "folder": "INBOX = Posta in arrivo. Se archivi le mail su Gmail usa \"[Gmail]/Tutti i messaggi\".",
+          "sender": "Vengono lette solo le mail con questo testo nel mittente e \"fattura\" nell'oggetto."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Password scaduta",
+        "description": "Inserisci di nuovo la password per {username}.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Email o password non corrette",
+      "cannot_connect": "Server IMAP non raggiungibile o cartella inesistente"
+    },
+    "abort": {
+      "already_configured": "Questa casella è già configurata",
+      "reauth_successful": "Password aggiornata"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni Aruba Fibra",
+        "data": {
+          "folder": "Cartella",
+          "sender": "Mittente delle fatture",
+          "scan_hours": "Controlla la posta ogni (ore)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ultima_fattura": {
+        "name": "Ultima fattura"
+      },
+      "importo_da_pagare": {
+        "name": "Importo da pagare"
+      },
+      "fatture_non_pagate": {
+        "name": "Fatture non pagate"
+      },
+      "prossima_scadenza": {
+        "name": "Prossima scadenza"
+      },
+      "spesa_anno_corrente": {
+        "name": "Spesa anno corrente"
+      },
+      "costo_medio_mensile": {
+        "name": "Costo medio mensile"
+      },
+      "offerta": {
+        "name": "Offerta"
+      },
+      "dettagli_fatture": {
+        "name": "Dettagli fatture"
+      },
+      "ultimo_controllo": {
+        "name": "Ultimo controllo posta"
+      }
+    },
+    "button": {
+      "controlla_fatture": {
+        "name": "Controlla nuove fatture"
+      }
+    }
+  },
+  "services": {
+    "rescan": {
+      "name": "Riscarica tutte le fatture",
+      "description": "Rilegge da capo tutte le mail di Aruba e ricrea l'archivio."
+    }
+  }
+}

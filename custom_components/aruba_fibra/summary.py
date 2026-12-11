@@ -1,0 +1,63 @@
+"""Calcoli sulle fatture salvate (senza dipendenze da Home Assistant)."""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+from typing import Any
+
+MESI = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"]
+
+
+def ordina(invoices: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """Fatture dalla più recente alla più vecchia."""
+    return sorted(
+        invoices.values(),
+        key=lambda f: (f.get("data") or "", f.get("numero") or ""),
+        reverse=True,
+    )
+
+
+def periodo_label(da: str | None, a: str | None) -> str | None:
+    """'2026-11-17','2026-12-17' -> 'Nov - Dic 2026'"""
+    if not da or not a:
+        return None
+    d1, d2 = date.fromisoformat(da), date.fromisoformat(a)
+    if d1.year == d2.year:
+        if d1.month == d2.month:
+            return f"{MESI[d1.month - 1]} {d2.year}"
+        return f"{MESI[d1.month - 1]} - {MESI[d2.month - 1]} {d2.year}"
+    return f"{MESI[d1.month - 1]} {d1.year} - {MESI[d2.month - 1]} {d2.year}"
+
+
+def riepilogo(invoices: dict[str, dict[str, Any]], oggi: date | None = None) -> dict[str, Any]:
+    """Valori mostrati dai sensori."""
+    oggi = oggi or date.today()
+    lista = ordina(invoices)
+    ultima = lista[0] if lista else None
+
+    anno = [f for f in lista if (f.get("data") or "").startswith(str(oggi.year))]
+    mesi: dict[str, float] = {}
+    for f in sorted(anno, key=lambda x: x["data"]):
+        m = MESI[int(f["data"][5:7]) - 1]
+        mesi[m] = round(mesi.get(m, 0) + f["importo_totale"], 2)
+
+    limite = (oggi - timedelta(days=365)).isoformat()
+    ultimi12 = [f["importo_totale"] for f in lista if (f.get("data") or "") > limite]
+
+    non_pagate = [f for f in lista if not f.get("pagata")]
+    scadenze = sorted(
+        f["scadenza"] for f in non_pagate if f.get("scadenza") and f["scadenza"] >= oggi.isoformat()
+    )
+
+    return {
+        "lista": lista,
+        "ultima": ultima,
+        "spesa_anno": round(sum(f["importo_totale"] for f in anno), 2),
+        "mesi_anno": mesi,
+        "fatture_anno": len(anno),
+        "media_mensile": round(sum(ultimi12) / len(ultimi12), 2) if ultimi12 else None,
+        "da_pagare": round(sum(f["importo_totale"] for f in non_pagate), 2),
+        "non_pagate": len(non_pagate),
+        "prossima_scadenza": scadenze[0] if scadenze else None,
+        "totale": round(sum(f["importo_totale"] for f in lista), 2),
+    }

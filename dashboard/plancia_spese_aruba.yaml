@@ -1,0 +1,194 @@
+# ================================================================
+#  Aruba Fibra – modifiche alla plancia "Spese"
+#  Quattro pezzi da incollare nell'editor YAML della plancia.
+# ================================================================
+
+
+# ----------------------------------------------------------------
+# 1) Vista "Riepilogo" → sezione "Bollette" → card markdown
+#    a) Accanto agli altri {%- set ... -%} (dopo "set gas = ...") aggiungi:
+# ----------------------------------------------------------------
+
+              {%- set net = 'sensor.aruba_fibra_ultima_fattura' -%}
+
+#    b) Subito prima di </table> (dopo la riga "Scadenza ultima fattura"
+#       dei Rifiuti) aggiungi:
+
+              <tr><th colspan="2" align="left"><ha-icon
+              icon="mdi:router-wireless"></ha-icon> Internet <font color="#9e9e9e">·
+              Aruba Fibra</font></th></tr>
+
+              <tr><td width="45%">Ultima bolletta</td><td align="right">{{
+              eur(states(net)) }} · {{ state_attr(net, 'periodo') or '' }}</td></tr>
+
+              <tr><td width="45%">Da pagare</td><td align="right">{{
+              pagare('sensor.aruba_fibra_importo_da_pagare') }}</td></tr>
+
+              <tr><td width="45%">Pagamento</td><td align="right">{{
+              state_attr(net, 'pagamento') or 'Non disponibile' }}</td></tr>
+
+
+# ----------------------------------------------------------------
+# 2) Vista "Riepilogo" → sezione "Anno in corso"
+#    a) Nuovo tile, da mettere dopo "Totale rifiuti":
+# ----------------------------------------------------------------
+
+          - type: tile
+            entity: sensor.aruba_fibra_spesa_anno_corrente
+            name: Totale internet
+            icon: mdi:router-wireless
+            vertical: true
+            grid_options:
+              columns: 3
+
+#    b) Nella card apexcharts "Spesa per utenza", in fondo a "series:":
+
+              - entity: sensor.aruba_fibra_spesa_anno_corrente
+                name: Internet
+                color: '#ab47bc'
+
+#    c) (facoltativo) accanto alle medie di luce e gas:
+
+          - type: tile
+            entity: sensor.aruba_fibra_costo_medio_mensile
+            name: Media al mese internet
+            icon: mdi:router-wireless
+
+
+# ----------------------------------------------------------------
+# 3) Vista "Riepilogo" → sezione "Scadenze" → card markdown
+#    a) Sotto "Prossime bollette", dopo la riga dei Rifiuti:
+# ----------------------------------------------------------------
+
+              <tr><td width="45%">Internet</td><td align="right">{%- if
+              states('sensor.aruba_fibra_prossima_scadenza') in ['unknown',
+              'unavailable', 'none', ''] -%}Addebito automatico (SDD){%- else
+              -%}{{ scad('sensor.aruba_fibra_prossima_scadenza') }}{%- endif
+              -%}</td></tr>
+
+#    b) Sotto "Bollette non pagate", dopo la riga dei Rifiuti:
+
+              <tr><td width="45%">Internet</td><td align="right">{{
+              nonpag('sensor.aruba_fibra_fatture_non_pagate') }}</td></tr>
+
+
+# ----------------------------------------------------------------
+# 4) Nuova vista "Internet": incollala in fondo, sotto "views:",
+#    allo stesso livello di "- title: Rifiuti".
+#    Le card della linea (FRITZ!Box) le aggiungiamo quando
+#    l'integrazione del 5690 è configurata.
+# ----------------------------------------------------------------
+
+  - title: Internet
+    path: internet
+    icon: mdi:router-wireless
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Bollette internet
+            icon: mdi:router-wireless
+          - type: tile
+            entity: sensor.aruba_fibra_spesa_anno_corrente
+            name: Totale anno in corso
+            icon: mdi:sigma
+            grid_options:
+              columns: full
+          - type: tile
+            entity: sensor.aruba_fibra_ultima_fattura
+            name: Ultima bolletta
+            icon: mdi:file-document-outline
+            state_content:
+              - state
+              - periodo
+          - type: tile
+            entity: sensor.aruba_fibra_costo_medio_mensile
+            name: Media al mese
+            icon: mdi:chart-bell-curve
+          - type: tile
+            entity: sensor.aruba_fibra_importo_da_pagare
+            name: Da pagare
+            icon: mdi:cash-clock
+          - type: tile
+            entity: sensor.aruba_fibra_fatture_non_pagate
+            name: Non pagate
+            icon: mdi:file-alert-outline
+          - type: heading
+            heading: Contratto
+            icon: mdi:file-sign
+          - type: tile
+            entity: sensor.aruba_fibra_offerta
+            name: Offerta
+            icon: mdi:file-sign
+            grid_options:
+              columns: full
+          - type: markdown
+            content: >-
+              {%- set v = state_attr('sensor.aruba_fibra_offerta', 'voci') or [] -%}
+              {%- macro eur(x) -%}{{ '%.2f' | format(x | float(0)) | replace('.', ',') }} €{%- endmacro -%}
+              <table width="100%">
+              <tr><th colspan="2" align="left"><ha-icon icon="mdi:format-list-bulleted"></ha-icon> Voci dell'ultima fattura <font color="#9e9e9e">(senza IVA)</font></th></tr>
+              {%- for x in v %}
+              <tr><td>{{ x.descrizione }}</td><td align="right">{{ eur(x.imponibile) }}</td></tr>
+              {%- endfor %}
+              <tr><td><b>Totale con IVA</b></td><td align="right"><b>{{ eur(states('sensor.aruba_fibra_ultima_fattura')) }}</b></td></tr>
+              </table>
+          - type: button
+            entity: button.aruba_fibra_controlla_fatture
+            name: Controlla nuove fatture
+            icon: mdi:email-search-outline
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.aruba_fibra_controlla_fatture
+      - type: grid
+        cards:
+          - type: heading
+            heading: Andamento
+            icon: mdi:chart-bar
+          - type: custom:apexcharts-card
+            header:
+              show: true
+              title: Importo per fattura (€)
+              show_states: false
+            graph_span: 395d
+            span:
+              end: month
+            apex_config:
+              plotOptions:
+                bar:
+                  columnWidth: 45%
+                  borderRadius: 4
+              xaxis:
+                labels:
+                  format: MMM yy
+              tooltip:
+                x:
+                  format: dd/MM/yyyy
+            series:
+              - entity: sensor.aruba_fibra_dettagli_fatture
+                name: Importo
+                type: column
+                color: '#ab47bc'
+                unit: €
+                float_precision: 2
+                show:
+                  datalabels: true
+                  in_header: false
+                data_generator: |
+                  return Object.keys(entity.attributes)
+                    .filter(k => /^fattura_\d+$/.test(k))
+                    .map(k => entity.attributes[k])
+                    .filter(x => x && x.data)
+                    .map(x => [new Date(x.data).getTime(), Number(x.importo_totale)])
+                    .sort((a, b) => a[0] - b[0]);
+      - type: grid
+        cards:
+          - type: heading
+            heading: Storico fatture
+            icon: mdi:file-document-multiple-outline
+          - type: custom:aruba-invoice-card
+            title: Storico fatture Aruba

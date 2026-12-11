@@ -1,0 +1,91 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mailbox receiving Aruba invoices",
+        "description": "Home Assistant reads Aruba emails with the PDF invoice and keeps an archive. With Gmail you need an app password (Google Account → Security → App passwords).",
+        "data": {
+          "username": "Email address",
+          "password": "Password (Gmail: app password)",
+          "server": "IMAP server",
+          "port": "Port",
+          "folder": "Folder",
+          "sender": "Invoice sender"
+        },
+        "data_description": {
+          "folder": "INBOX = Inbox. If you archive mail on Gmail use \"[Gmail]/All Mail\".",
+          "sender": "Only emails with this text in the sender and \"fattura\" in the subject are read."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Password expired",
+        "description": "Enter the password for {username} again.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong email or password",
+      "cannot_connect": "IMAP server unreachable or folder not found"
+    },
+    "abort": {
+      "already_configured": "This mailbox is already configured",
+      "reauth_successful": "Password updated"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Aruba Fibra options",
+        "data": {
+          "folder": "Folder",
+          "sender": "Invoice sender",
+          "scan_hours": "Check mail every (hours)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ultima_fattura": {
+        "name": "Last invoice"
+      },
+      "importo_da_pagare": {
+        "name": "Amount due"
+      },
+      "fatture_non_pagate": {
+        "name": "Unpaid invoices"
+      },
+      "prossima_scadenza": {
+        "name": "Next due date"
+      },
+      "spesa_anno_corrente": {
+        "name": "Spend this year"
+      },
+      "costo_medio_mensile": {
+        "name": "Average monthly cost"
+      },
+      "offerta": {
+        "name": "Plan"
+      },
+      "dettagli_fatture": {
+        "name": "Invoice details"
+      },
+      "ultimo_controllo": {
+        "name": "Last mail check"
+      }
+    },
+    "button": {
+      "controlla_fatture": {
+        "name": "Check for new invoices"
+      }
+    }
+  },
+  "services": {
+    "rescan": {
+      "name": "Re-download all invoices",
+      "description": "Reads all Aruba emails again and rebuilds the archive."
+    }
+  }
+}
